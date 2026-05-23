@@ -1,0 +1,142 @@
+{
+  "log": {
+    "loglevel": "none",
+    "access": "none",
+    "error": "none",
+    "dnsLog": false
+  },
+  "inbounds": [
+    {
+      "tag": "proxy",
+      "listen": "0.0.0.0",
+      "port": 2080,
+      "protocol": "mixed",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      },
+      "sniffing": {
+        "enabled": false
+      },
+      "sockopt": {
+        "tproxy": "off",
+        "domainStrategy": "UseIP",
+        "happyEyeballs": {
+          "tryDelayMs": 250,
+          "maxConcurrentTry": 2,
+          "prioritizeIPv6": true
+        },
+        "tcpFastOpen": true,
+        "tcpKeepAliveInterval": 45,
+        "tcpKeepAliveIdle": 45,
+        "tcpWindowClamp": 0,
+        "tcpcongestion": "bbr"
+      }
+    },
+    {
+      "tag": "tproxy",
+      "listen": "0.0.0.0",
+      "port": 12345,
+      "protocol": "dokodemo-door",
+      "settings": {
+        "network": "tcp,udp",
+        "followRedirect": true
+      },
+      "sniffing": {
+        "enabled": false
+      },
+      "sockopt": {
+        "tproxy": "tproxy",
+        "domainStrategy": "UseIP",
+        "happyEyeballs": {
+          "tryDelayMs": 250,
+          "maxConcurrentTry": 2,
+          "prioritizeIPv6": true
+        },
+        "tcpFastOpen": true,
+        "tcpKeepAliveInterval": 45,
+        "tcpKeepAliveIdle": 45,
+        "tcpWindowClamp": 0,
+        "tcpcongestion": "bbr"
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "proxy-node",
+      "protocol": "vless",
+      "settings": {
+        "vnext": [
+          {
+            "address": "your-server.example.com",
+            "port": 443,
+            "users": [
+              {
+                "id": "00000000-0000-0000-0000-000000000000",
+                "flow": "xtls-rprx-vision",
+                "encryption": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "publicKey": "<your-reality-public-key>",
+          "fingerprint": "chrome",
+          "serverName": "www.example.com",
+          "shortId": "<your-short-id>"
+        },
+        "sockopt": {
+          "mark": 255,
+          "tproxy": "off",
+          "domainStrategy": "UseIP",
+          "happyEyeballs": {
+            "tryDelayMs": 250,
+            "maxConcurrentTry": 2,
+            "prioritizeIPv6": true
+          },
+          "tcpFastOpen": true,
+          "tcpKeepAliveInterval": 45,
+          "tcpKeepAliveIdle": 45,
+          "tcpWindowClamp": 0,
+          "tcpcongestion": "bbr"
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {},
+      "streamSettings": {
+        "sockopt": {
+          "mark": 255
+        }
+      }
+    },
+    {
+      "tag": "blocked",
+      "protocol": "blackhole",
+      "settings": {}
+    }
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {
+        "domain": ["geosite:category-ads-all"],
+        "outboundTag": "blocked"
+      },
+      {
+        "ip": ["geoip:private"],
+        "outboundTag": "direct"
+      },
+      {
+        "network": "TCP,UDP",
+        "outboundTag": "proxy-node"
+      }
+    ]
+  }
+}

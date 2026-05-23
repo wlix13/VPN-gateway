@@ -1,0 +1,17 @@
+services:
+  vpn-gateway:
+    image: ghcr.io/wlix13/vpn-gateway:latest
+    pull_policy: always
+    container_name: vpn-gateway
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - config.json:/etc/xray/config.json:ro
+    networks:
+      - vpn-gateway
+
+networks:
+  vpn-gateway:
+    name: vpn-gateway
